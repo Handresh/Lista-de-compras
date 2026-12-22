@@ -29,6 +29,12 @@ button:focus-visible, input:focus-visible { outline: 3px solid #8a61e4; outline-
 .navigation [aria-pressed="true"] { color: var(--purple); background: #fff; box-shadow: 0 1px 4px #30204a18; }
 
 main.shell { padding-block: 47px 90px; }
+.list-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; }
+.list-picker label { font-size: .875rem; font-weight: 700; }
+.list-picker select, #list-name { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; color: inherit; background: white; font: inherit; }
+.list-picker select { flex: 1; min-width: 0; max-width: 300px; text-overflow: ellipsis; }
+.list-picker select:focus-visible { outline: 3px solid #8a61e4; outline-offset: 3px; }
+.hero > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .hero { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 35px 42px; min-height: 170px; border: 1px solid #e4d9fa; border-radius: 24px; background: linear-gradient(114deg, #f1eaff, #e9dfff); }
 h1 { font-size: clamp(1.8rem, 4.2vw, 3.15rem); line-height: 1.04; font-weight: 780; letter-spacing: -.055em; }
 .hero p { margin-top: 13px; color: #564774; }
@@ -45,6 +51,13 @@ h1 { font-size: clamp(1.8rem, 4.2vw, 3.15rem); line-height: 1.04; font-weight: 7
 .button-primary:hover { background: #492992; }
 .button-quiet { border-color: var(--line); color: var(--purple); background: #fff; }
 .button-quiet:hover { background: var(--purple-light); }
+
+dialog { width: min(100% - 32px, 410px); padding: 24px; border: 1px solid var(--line); border-radius: 19px; color: inherit; box-shadow: 0 12px 44px #31204935; }
+dialog::backdrop { background: #231d3755; }
+dialog form { display: grid; gap: 10px; }
+dialog label { font-size: .875rem; font-weight: 650; }
+.dialog-actions { display: flex; justify-content: end; gap: 8px; margin-top: 8px; }
+dialog .warning { margin: 0; }
 
 .list-grid { display: grid; grid-template-columns: 1.15fr 1fr; align-items: start; gap: 18px; }
 .panel { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 19px; background: white; box-shadow: 0 3px 14px #31204906; }
@@ -103,6 +116,8 @@ h1 { font-size: clamp(1.8rem, 4.2vw, 3.15rem); line-height: 1.04; font-weight: 7
   .navigation { order: 1; width: 100%; }
   .navigation button { flex: 1; }
   main.shell { padding-top: 23px; }
+  .list-picker label { flex-basis: 100%; }
+  .list-picker select { max-width: none; }
   .hero { min-height: 135px; padding: 22px 18px; border-radius: 18px; gap: 12px; }
   .hero p { margin-top: 8px; font-size: .9rem; }
   .progress-ring { width: 66px; }

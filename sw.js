@@ -1,5 +1,5 @@
 const cachePrefix = `compras:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const files = [
   "./",
   "./index.html",

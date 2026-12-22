@@ -1,6 +1,6 @@
 # Lista de compras
 
-Aplicación web progresiva para organizar compras. Agrega productos, márcalos como comprados y consulta el historial por fecha. Puedes devolver un producto a pendientes o archivar los comprados para despejar la lista activa.
+Aplicación web progresiva para organizar compras. Usa **Nueva lista** para crear listas con nombre. Cada una tiene sus propios productos pendientes, comprados e historial por fecha. Puedes devolver un producto a pendientes o archivar los comprados para despejar la lista activa.
 
 La lista y el historial se guardan en el navegador o dispositivo que usas. La aplicación funciona sin conexión una vez que el navegador termina de guardar los archivos de la primera visita.
 

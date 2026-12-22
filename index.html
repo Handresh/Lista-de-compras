@@ -29,6 +29,13 @@
 
   <main class="shell">
     <p id="storage-warning" class="warning" role="alert" hidden></p>
+    <div class="list-picker">
+      <label for="list-select">Mis listas</label>
+      <select id="list-select">
+        <option value="default">Mi lista de compras</option>
+      </select>
+      <button type="button" id="new-list" class="button button-quiet" aria-haspopup="dialog"><span class="icon icon-plus" aria-hidden="true"></span>Nueva lista</button>
+    </div>
     <section id="list-view" aria-labelledby="list-title">
       <div class="hero">
         <div>
@@ -71,7 +78,7 @@
 
     <section id="history-view" aria-labelledby="history-title" hidden>
       <div class="hero">
-        <div><h1 id="history-title">Historial de compras</h1><p>Consulta tus productos comprados por fecha.</p></div>
+        <div><h1 id="history-title">Historial de compras</h1><p id="history-list-name">Mi lista de compras</p></div>
         <span class="hero-symbol" aria-hidden="true"><span class="icon icon-clock"></span></span>
       </div>
       <div id="history-groups" class="history-groups"></div>
@@ -80,6 +87,19 @@
       </div>
     </section>
   </main>
+
+  <dialog id="new-list-dialog" aria-labelledby="new-list-title">
+    <form id="new-list-form">
+      <h2 id="new-list-title">Nueva lista</h2>
+      <label for="list-name">Nombre de la lista</label>
+      <input type="text" id="list-name" placeholder="Ej. Supermercado" required maxlength="60" autocomplete="off" autofocus>
+      <p id="new-list-error" class="warning" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-new-list" class="button button-quiet">Cancelar</button>
+        <button type="submit" class="button button-primary">Crear lista</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="toast" id="toast" hidden>
     <span id="toast-text"></span>
