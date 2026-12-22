@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7fc">
+  <meta name="description" content="Organiza tus compras, marca lo que ya tienes y consulta tu historial.">
+  <title>Lista de compras</title>
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <img src="./icons/icon-192.png" width="40" height="40" alt="">
+        <span>Lista de compras</span>
+      </div>
+      <nav class="navigation" aria-label="Vistas">
+        <button type="button" data-view="list" aria-pressed="true"><span class="icon icon-list" aria-hidden="true"></span>Mi lista</button>
+        <button type="button" data-view="history" aria-pressed="false"><span class="icon icon-clock" aria-hidden="true"></span>Historial</button>
+      </nav>
+      <button type="button" id="install" class="button button-quiet" hidden>Instalar app</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <p id="storage-warning" class="warning" role="alert" hidden></p>
+    <section id="list-view" aria-labelledby="list-title">
+      <div class="hero">
+        <div>
+          <h1 id="list-title">Mi lista de compras</h1>
+          <p id="progress-description">Agrega lo que necesitas comprar.</p>
+        </div>
+        <div class="progress-ring" id="progress-ring" aria-hidden="true"><span id="progress-value">0%</span></div>
+      </div>
+
+      <form id="add-form" class="add-form">
+        <label class="sr-only" for="product">Nombre del producto</label>
+        <input id="product" name="product" placeholder="¿Qué necesitas comprar?" required maxlength="160" autocomplete="off">
+        <button type="submit" class="button button-primary"><span class="icon icon-plus" aria-hidden="true"></span>Agregar</button>
+      </form>
+
+      <div class="list-grid">
+        <section class="panel" aria-labelledby="pending-title">
+          <div class="panel-heading">
+            <span class="panel-icon panel-icon-purple" aria-hidden="true"><span class="icon icon-list"></span></span>
+            <h2 id="pending-title">Por comprar</h2>
+            <span id="pending-count" class="count count-purple">0</span>
+          </div>
+          <ul id="pending-items" class="items"></ul>
+          <p id="pending-empty" class="empty"><strong>Tu lista está vacía</strong><span>Los productos que agregues aparecerán aquí.</span></p>
+        </section>
+        <section class="panel" aria-labelledby="bought-title">
+          <div class="panel-heading">
+            <span class="panel-icon panel-icon-green" aria-hidden="true"><span class="icon icon-check"></span></span>
+            <h2 id="bought-title">Comprados</h2>
+            <span id="bought-count" class="count count-green">0</span>
+          </div>
+          <ul id="bought-items" class="items"></ul>
+          <p id="bought-empty" class="empty"><strong>Aún no hay compras</strong><span>Marca un producto cuando lo hayas comprado.</span></p>
+          <div id="finish-area" class="panel-footer" hidden>
+            <button type="button" id="finish" class="button button-quiet">Archivar comprados <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="history-view" aria-labelledby="history-title" hidden>
+      <div class="hero">
+        <div><h1 id="history-title">Historial de compras</h1><p>Consulta tus productos comprados por fecha.</p></div>
+        <span class="hero-symbol" aria-hidden="true"><span class="icon icon-clock"></span></span>
+      </div>
+      <div id="history-groups" class="history-groups"></div>
+      <div id="history-empty" class="panel history-empty">
+        <p class="empty"><strong>Aún no hay compras registradas</strong><span>El historial se actualiza al marcar un producto como comprado.</span></p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden>
+    <span id="toast-text"></span>
+    <button type="button" id="undo" class="button" hidden>Deshacer</button>
+    <button type="button" id="dismiss" class="icon-button" aria-label="Cerrar aviso"><span class="icon icon-cross" aria-hidden="true"></span></button>
+  </div>
+  <p id="announcement" class="sr-only" role="status" aria-atomic="true"></p>
+
+  <template id="item-template">
+    <li class="item">
+      <button type="button" class="item-toggle"><span class="item-check" aria-hidden="true"></span><span class="item-name"></span></button>
+      <button type="button" class="icon-button remove"><span class="icon icon-cross" aria-hidden="true"></span></button>
+    </li>
+  </template>
+  <template id="history-template">
+    <section class="panel">
+      <div class="panel-heading">
+        <span class="panel-icon panel-icon-purple" aria-hidden="true"><span class="icon icon-clock"></span></span>
+        <h2></h2>
+        <span class="count count-purple"></span>
+      </div>
+      <ul class="items"></ul>
+    </section>
+  </template>
+</body>
+</html>
