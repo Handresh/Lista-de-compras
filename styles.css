@@ -18,6 +18,7 @@ button { cursor: pointer; }
 button:focus-visible, input:focus-visible { outline: 3px solid #8a61e4; outline-offset: 3px; }
 [hidden] { display: none !important; }
 
+body { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
 .shell { width: min(100% - 48px, 1000px); margin-inline: auto; }
 .topbar { background: #fff; border-bottom: 1px solid var(--line); }
 .topbar-inner { display: flex; align-items: center; gap: 24px; min-height: 76px; }
@@ -28,7 +29,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid #8a61e4; outline-
 .navigation button:hover { color: var(--purple); }
 .navigation [aria-pressed="true"] { color: var(--purple); background: #fff; box-shadow: 0 1px 4px #30204a18; }
 
-main.shell { padding-block: 47px 90px; }
+main.shell { padding-block: 47px calc(104px + env(safe-area-inset-bottom, 0px)); }
 .list-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; }
 .list-picker label { font-size: .875rem; font-weight: 700; }
 .list-picker select, #list-name { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; color: inherit; background: white; font: inherit; }
@@ -92,7 +93,8 @@ dialog .warning { margin: 0; }
 .history-item time { color: var(--muted); font-size: .875rem; white-space: nowrap; }
 
 .warning { margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; color: #752713; background: #fff0e8; }
-.toast { position: fixed; inset: auto 16px 20px auto; z-index: 1; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 5px 6px 5px 14px; background: #29213c; color: white; border-radius: 13px; box-shadow: 0 7px 24px #31204935; }
+.toast { position: fixed; inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px)) auto; z-index: 1; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 5px 6px 5px 14px; background: #29213c; color: white; border-radius: 13px; box-shadow: 0 7px 24px #31204935; }
+#toast-text { flex: 1; min-width: 0; font-size: .925rem; line-height: 1.3; }
 .toast .icon-button, .toast .button { color: #f1eaff; }
 .toast button:hover { background: #ffffff20; }
 
@@ -115,7 +117,7 @@ dialog .warning { margin: 0; }
   .brand { min-height: 40px; }
   .navigation { order: 1; width: 100%; }
   .navigation button { flex: 1; }
-  main.shell { padding-top: 23px; }
+  main.shell { padding-top: 23px; padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)); }
   .list-picker label { flex-basis: 100%; }
   .list-picker select { max-width: none; }
   .hero { min-height: 135px; padding: 22px 18px; border-radius: 18px; gap: 12px; }
@@ -123,9 +125,18 @@ dialog .warning { margin: 0; }
   .progress-ring { width: 66px; }
   .progress-ring span { width: 54px; font-size: 1rem; }
   .hero-symbol { width: 52px; height: 52px; border-radius: 15px; }
-  .add-form { margin-block: 16px; }
-  .add-form input { padding-inline: 6px; }
+  .add-form { margin-block: 16px; padding: 6px; gap: 6px; }
+  .add-form input { padding-inline: 8px 4px; }
+  .add-form input::placeholder { font-size: .9rem; }
   .button-primary { padding-inline: 10px; gap: 4px; }
   .list-grid { grid-template-columns: 1fr; gap: 13px; }
   .panel { padding: 15px; }
+  .toast { left: 16px; gap: 4px; padding-left: 14px; }
+  .toast .button { padding-inline: 10px; }
+}
+
+@media (max-width: 400px) {
+  .hero h1 { font-size: 1.5rem; }
+  .add-form input::placeholder { font-size: .81rem; }
+  .add-form .button-primary { font-size: .85rem; padding-inline: 8px; }
 }

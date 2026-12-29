@@ -20,8 +20,23 @@ const dayFormatter = new Intl.DateTimeFormat("es", { dateStyle: "long" });
 const timeFormatter = new Intl.DateTimeFormat("es", { hour: "2-digit", minute: "2-digit" });
 
 let state = initialState([]);
-let undoChange;
+let toastAction;
+let toastTimer;
 let installPrompt;
+
+function createId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  }
+  return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`;
+}
 
 function initialState(items) {
   return {
@@ -59,15 +74,25 @@ function selectedList() {
 }
 
 function showStorageWarning() {
-  const alert = listDialog.open ? byId("new-list-error") : warning;
-  alert.textContent = "No se pudieron guardar o leer tus listas. Revisa el almacenamiento del navegador y vuelve a intentarlo.";
-  alert.hidden = false;
+  const message = "No se pudieron guardar o leer tus listas. Revisa el almacenamiento del navegador y vuelve a intentarlo.";
+  warning.textContent = message;
+  warning.hidden = false;
+  if (listDialog.open) {
+    const dialogError = byId("new-list-error");
+    dialogError.textContent = message;
+    dialogError.hidden = false;
+  }
+}
+
+function clearStorageWarnings() {
+  warning.hidden = true;
+  byId("new-list-error").hidden = true;
 }
 
 function refresh() {
   try {
     state = readState();
-    warning.hidden = true;
+    clearStorageWarnings();
     render();
   } catch {
     showStorageWarning();
@@ -91,7 +116,7 @@ async function update(change) {
     showStorageWarning();
     return false;
   }
-  warning.hidden = true;
+  clearStorageWarnings();
   render();
   return true;
 }
@@ -210,12 +235,33 @@ function render() {
   if (!byId("history-view").hidden) renderHistory(list.items);
 }
 
-function notify(message, undo) {
-  undoChange = undo;
-  undoButton.hidden = !undo;
+function clearToast() {
+  clearTimeout(toastTimer);
+  toastTimer = undefined;
+  toast.hidden = true;
+  toastAction = undefined;
+  undoButton.textContent = "Deshacer";
+}
+
+function notify(message, action) {
+  clearTimeout(toastTimer);
+  toastTimer = undefined;
+  const label = typeof action === "function" ? "Deshacer" : action?.label;
+  const handler = typeof action === "function" ? action : action?.onClick;
+  const announceDone = typeof action === "function";
+  toastAction = handler ? { handler, announceDone } : undefined;
+  undoButton.hidden = !handler;
+  if (label) undoButton.textContent = label;
   byId("toast-text").textContent = message;
   byId("announcement").textContent = message;
   toast.hidden = false;
+  if (!handler) {
+    toastTimer = setTimeout(() => {
+      if (!toastAction && !toast.contains(document.activeElement)) {
+        clearToast();
+      }
+    }, 4500);
+  }
 }
 
 form.addEventListener("submit", async (event) => {
@@ -229,7 +275,7 @@ form.addEventListener("submit", async (event) => {
 
   const listId = state.selectedId;
   const value = product.value;
-  const item = { id: crypto.randomUUID(), name, createdAt: Date.now(), boughtAt: null, archived: false };
+  const item = { id: createId(), name, createdAt: Date.now(), boughtAt: null, archived: false };
   if (await updateItems(listId, (current) => [...current, item])) {
     if (product.value === value) form.reset();
     if (state.selectedId === listId) product.focus();
@@ -252,10 +298,11 @@ byId("finish").addEventListener("click", async () => {
 });
 
 undoButton.addEventListener("click", async () => {
-  if (!undoChange || undoButton.disabled) return;
+  if (!toastAction || undoButton.disabled) return;
+  const { handler, announceDone } = toastAction;
   undoButton.disabled = true;
   try {
-    if (await undoChange()) {
+    if (await handler() && announceDone) {
       notify("Cambio deshecho.");
       document.querySelector('[data-view][aria-pressed="true"]').focus();
     }
@@ -265,8 +312,7 @@ undoButton.addEventListener("click", async () => {
 });
 
 byId("dismiss").addEventListener("click", () => {
-  toast.hidden = true;
-  undoChange = undefined;
+  clearToast();
   document.querySelector('[data-view][aria-pressed="true"]').focus();
 });
 
@@ -312,7 +358,7 @@ listForm.addEventListener("submit", async (event) => {
   const submit = listForm.querySelector('[type="submit"]');
   if (submit.disabled) return;
   submit.disabled = true;
-  const list = { id: crypto.randomUUID(), name, items: [] };
+  const list = { id: createId(), name, items: [] };
   try {
     if (await update((current) => ({ selectedId: list.id, lists: [...current.lists, list] }))) {
       listDialog.close();
@@ -352,6 +398,16 @@ installButton.addEventListener("click", async () => {
 
 refresh();
 if ("serviceWorker" in navigator) {
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let notifiedUpdate = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || notifiedUpdate) return;
+    notifiedUpdate = true;
+    notify("Hay una nueva versión disponible.", {
+      label: "Actualizar",
+      onClick: () => location.reload(),
+    });
+  });
   navigator.serviceWorker.register("./sw.js").catch(() => {
     notify("El modo sin conexión no está disponible.");
   });
