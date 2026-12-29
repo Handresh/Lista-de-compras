@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f7fc">
+  <meta name="theme-color" content="#f8f7fc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14111f" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Organiza tus compras, marca lo que ya tienes y consulta tu historial.">
   <title>Lista de compras</title>
   <link rel="icon" href="./icons/icon-192.png">
@@ -23,19 +24,32 @@
         <button type="button" data-view="list" aria-pressed="true"><span class="icon icon-list" aria-hidden="true"></span>Mi lista</button>
         <button type="button" data-view="history" aria-pressed="false"><span class="icon icon-clock" aria-hidden="true"></span>Historial</button>
       </nav>
-      <button type="button" id="install" class="button button-quiet" hidden>Instalar app</button>
+      <div class="topbar-actions">
+        <button type="button" id="theme-toggle" class="icon-button" aria-label="Cambiar tema: sistema" title="Tema: sistema"><span class="icon icon-theme" aria-hidden="true"></span></button>
+        <button type="button" id="backup-open" class="icon-button" aria-label="Exportar o importar respaldo" title="Respaldo" aria-haspopup="dialog"><span class="icon icon-download" aria-hidden="true"></span></button>
+        <button type="button" id="install" class="button button-quiet" hidden>Instalar app</button>
+      </div>
     </div>
   </header>
 
   <main class="shell">
-    <p id="storage-warning" class="warning" role="alert" hidden></p>
+    <div id="storage-warning" class="warning warning-row" role="alert" hidden>
+      <span id="storage-warning-text"></span>
+      <button type="button" id="reset-storage" class="button button-danger-outline" hidden>Restablecer datos</button>
+    </div>
+
     <div class="list-picker">
       <label for="list-select">Mis listas</label>
       <select id="list-select">
         <option value="default">Mi lista de compras</option>
       </select>
-      <button type="button" id="new-list" class="button button-quiet" aria-haspopup="dialog"><span class="icon icon-plus" aria-hidden="true"></span>Nueva lista</button>
+      <div class="list-actions">
+        <button type="button" id="new-list" class="button button-quiet" aria-haspopup="dialog"><span class="icon icon-plus" aria-hidden="true"></span>Nueva lista</button>
+        <button type="button" id="rename-list" class="icon-button" aria-label="Renombrar lista" title="Renombrar lista" aria-haspopup="dialog"><span class="icon icon-pencil" aria-hidden="true"></span></button>
+        <button type="button" id="delete-list" class="icon-button icon-button-danger" aria-label="Eliminar lista" title="Eliminar lista" aria-haspopup="dialog"><span class="icon icon-trash" aria-hidden="true"></span></button>
+      </div>
     </div>
+
     <section id="list-view" aria-labelledby="list-title">
       <div class="hero">
         <div>
@@ -46,9 +60,19 @@
       </div>
 
       <form id="add-form" class="add-form">
-        <label class="sr-only" for="product">Nombre del producto</label>
-        <input id="product" name="product" placeholder="¿Qué necesitas comprar?" required maxlength="160" autocomplete="off">
-        <button type="submit" class="button button-primary"><span class="icon icon-plus" aria-hidden="true"></span>Agregar</button>
+        <div class="add-row">
+          <label class="sr-only" for="product">Nombre del producto</label>
+          <input id="product" name="product" placeholder="¿Qué necesitas comprar?" required maxlength="160" autocomplete="off">
+          <button type="submit" class="button button-primary"><span class="icon icon-plus" aria-hidden="true"></span>Agregar</button>
+        </div>
+        <div class="add-meta">
+          <label class="sr-only" for="quantity">Cantidad o unidad</label>
+          <input id="quantity" name="quantity" placeholder="Cantidad (ej. 2 L)" maxlength="30" autocomplete="off">
+          <label class="sr-only" for="category">Categoría</label>
+          <select id="category" name="category">
+            <option value="">Sin categoría</option>
+          </select>
+        </div>
       </form>
 
       <div class="list-grid">
@@ -78,7 +102,13 @@
 
     <section id="history-view" aria-labelledby="history-title" hidden>
       <div class="hero">
-        <div><h1 id="history-title">Historial de compras</h1><p id="history-list-name">Mi lista de compras</p></div>
+        <div>
+          <h1 id="history-title">Historial de compras</h1>
+          <p id="history-list-name">Mi lista de compras</p>
+          <div class="hero-actions">
+            <button type="button" id="clear-history" class="button button-quiet" hidden>Borrar archivados</button>
+          </div>
+        </div>
         <span class="hero-symbol" aria-hidden="true"><span class="icon icon-clock"></span></span>
       </div>
       <div id="history-groups" class="history-groups"></div>
@@ -88,17 +118,62 @@
     </section>
   </main>
 
-  <dialog id="new-list-dialog" aria-labelledby="new-list-title">
-    <form id="new-list-form">
-      <h2 id="new-list-title">Nueva lista</h2>
+  <dialog id="list-dialog" aria-labelledby="list-dialog-title">
+    <form id="list-form">
+      <h2 id="list-dialog-title">Nueva lista</h2>
       <label for="list-name">Nombre de la lista</label>
       <input type="text" id="list-name" placeholder="Ej. Supermercado" required maxlength="60" autocomplete="off" autofocus>
-      <p id="new-list-error" class="warning" role="alert" hidden></p>
+      <p id="list-dialog-error" class="warning" role="alert" hidden></p>
       <div class="dialog-actions">
-        <button type="button" id="cancel-new-list" class="button button-quiet">Cancelar</button>
-        <button type="submit" class="button button-primary">Crear lista</button>
+        <button type="button" id="cancel-list-dialog" class="button button-quiet">Cancelar</button>
+        <button type="submit" id="submit-list-dialog" class="button button-primary">Crear lista</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="edit-item-dialog" aria-labelledby="edit-item-title">
+    <form id="edit-item-form">
+      <h2 id="edit-item-title">Editar producto</h2>
+      <label for="edit-item-name">Nombre</label>
+      <input type="text" id="edit-item-name" required maxlength="160" autocomplete="off">
+      <label for="edit-item-quantity">Cantidad o unidad (opcional)</label>
+      <input type="text" id="edit-item-quantity" placeholder="Ej. 2 L, 500 g" maxlength="30" autocomplete="off">
+      <label for="edit-item-category">Categoría (opcional)</label>
+      <select id="edit-item-category">
+        <option value="">Sin categoría</option>
+      </select>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-edit-item" class="button button-quiet">Cancelar</button>
+        <button type="submit" class="button button-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="backup-dialog" aria-labelledby="backup-title">
+    <div class="dialog-stack">
+      <h2 id="backup-title">Respaldo de datos</h2>
+      <p class="dialog-description">Exporta todas tus listas en un archivo JSON o restaura una copia guardada anteriormente.</p>
+      <div class="backup-buttons">
+        <button type="button" id="export-backup" class="button button-primary"><span class="icon icon-download" aria-hidden="true"></span>Exportar JSON</button>
+        <button type="button" id="import-backup-trigger" class="button button-quiet">Importar JSON</button>
+        <input type="file" id="import-backup" accept="application/json,.json" hidden>
+      </div>
+      <p id="backup-error" class="warning" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="close-backup" class="button button-quiet">Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-stack">
+      <h2 id="confirm-title">Confirmar acción</h2>
+      <p id="confirm-message" class="dialog-description"></p>
+      <div class="dialog-actions">
+        <button type="button" id="confirm-cancel" class="button button-quiet">Cancelar</button>
+        <button type="button" id="confirm-accept" class="button button-primary">Confirmar</button>
+      </div>
+    </div>
   </dialog>
 
   <div class="toast" id="toast" hidden>
@@ -110,8 +185,15 @@
 
   <template id="item-template">
     <li class="item">
-      <button type="button" class="item-toggle"><span class="item-check" aria-hidden="true"></span><span class="item-name"></span></button>
-      <button type="button" class="icon-button remove"><span class="icon icon-cross" aria-hidden="true"></span></button>
+      <button type="button" class="item-toggle">
+        <span class="item-check" aria-hidden="true"></span>
+        <span class="item-body">
+          <span class="item-name"></span>
+          <span class="item-meta" hidden></span>
+        </span>
+      </button>
+      <button type="button" class="icon-button edit"><span class="icon icon-pencil" aria-hidden="true"></span></button>
+      <button type="button" class="icon-button icon-button-danger remove"><span class="icon icon-cross" aria-hidden="true"></span></button>
     </li>
   </template>
   <template id="history-template">

@@ -1,0 +1,8 @@
+{
+  "name": "lista-de-compras",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

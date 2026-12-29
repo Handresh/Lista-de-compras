@@ -1,10 +1,11 @@
 const cachePrefix = `compras:${self.registration.scope}:`;
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const files = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./core.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

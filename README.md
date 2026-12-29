@@ -1,14 +1,23 @@
 # Lista de compras
 
-Aplicación web progresiva para organizar compras. Usa **Nueva lista** para crear listas con nombre. Cada una tiene sus propios productos pendientes, comprados e historial por fecha. Puedes devolver un producto a pendientes o archivar los comprados para despejar la lista activa.
+Aplicación web progresiva para organizar compras con soporte sin conexión y tema claro/oscuro.
 
-La lista y el historial se guardan en el navegador o dispositivo que usas. La aplicación funciona sin conexión una vez que el navegador termina de guardar los archivos de la primera visita.
+- **Múltiples listas:** crea, renombra y elimina listas desde el selector superior.
+- **Productos:** agrega nombre, cantidad/unidad y categoría opcionales; edita cualquier producto, márcalo como comprado o elimínalo desde **Por comprar**, **Comprados** o **Historial**.
+- **Historial y deshacer:** consulta compras por fecha, archiva comprados, borra archivados y deshaz cambios (marcar/desmarcar, eliminar, archivar, importar y eliminar listas).
+- **Respaldo y recuperación:** exporta o importa tus listas en JSON desde el botón de respaldo y restablece datos dañados si el almacenamiento se corrompe.
+
+Los datos se guardan en el navegador o dispositivo que usas.
 
 ## Ejecutar localmente
 
 Con Python 3, ejecuta `python -m http.server 8000` desde la carpeta del proyecto y abre [localhost:8000](http://localhost:8000/).
 
 Para instalarla, usa **Instalar app** cuando aparezca o la opción de instalación del navegador. En Safari para iPhone, usa **Compartir → Añadir a pantalla de inicio**.
+
+## Pruebas
+
+Con Node.js 20+, ejecuta `npm test` (usa `node --test`, sin dependencias).
 
 ## Publicar en GitHub Pages
 
